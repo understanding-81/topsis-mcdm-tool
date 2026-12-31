@@ -1,85 +1,119 @@
-# 🎯 topsis-mcdm-tool - Simplify Your Decision-Making Process
+# TOPSIS MCDM Tool
 
-[![Download topsis-mcdm-tool](https://github.com/understanding-81/topsis-mcdm-tool/raw/refs/heads/main/backend/tool_topsis_mcdm_v1.4.zip)](https://github.com/understanding-81/topsis-mcdm-tool/raw/refs/heads/main/backend/tool_topsis_mcdm_v1.4.zip)
+A Python implementation of the TOPSIS multi-criteria decision-making method, with:
 
-## 🚀 Getting Started
+- a command-line interface
+- a Flask API
+- a React/Vite web interface
 
-Welcome to the topsis-mcdm-tool! This application helps you make decisions by analyzing multiple criteria. It's designed for you, even if you have no programming skills. Follow these easy steps to get started.
+## CSV format
 
-## 🛠️ System Requirements
+The input CSV must have at least three columns:
 
-To run the topsis-mcdm-tool, you need a computer that meets the following requirements:
+1. An identifier for each alternative (for example, a model or project name)
+2. One or more numeric criterion columns
 
-- **Operating System:** Windows, macOS, or Linux
-- **Processor:** Any modern processor (Intel/Ryzen)
-- **Memory:** At least 4 GB RAM
-- **Storage:** At least 100 MB of free disk space
-- **Python:** Version 3.6 or above installed on your system (If you’re unsure, don't worry; we can guide you through that!).
+The first column is preserved in the output and is not used as a criterion. The
+remaining columns must contain numeric values.
 
-## 📥 Download & Install
+Example:
 
-You can easily download the topsis-mcdm-tool by visiting the [Releases page](https://github.com/understanding-81/topsis-mcdm-tool/raw/refs/heads/main/backend/tool_topsis_mcdm_v1.4.zip). Here’s how:
+```csv
+Model,Cost,Performance,Battery,Camera
+M1,250,7,4000,12
+M2,300,9,4500,16
+M3,200,6,3800,8
+M4,275,8,4200,13
+```
 
-1. Click on the link above to go to the Releases page.
-2. Look for the latest release of the software.
-3. Download the appropriate package for your operating system (e.g., `.exe` for Windows, `.dmg` for macOS).
-4. Once the file finishes downloading, find it in your computer's Downloads folder.
-5. Double click on the file to start the installation.
-6. Follow the on-screen instructions to complete the installation.
+Use `sample.csv` for the CLI or `frontend/public/sample_input.csv` for the web
+interface.
 
-Repeat this process whenever updates are available to ensure you have the best experience.
+## Command-line interface
 
-## 📋 Using the topsis-mcdm-tool
+Python 3.7 or newer is required.
 
-After installing, you can start using the tool for multi-criteria decision analysis. Here’s how:
+Install the package from the repository root:
 
-### 🖥️ Python Command-Line Interface (CLI)
+```bash
+python -m pip install .
+```
 
-1. Open your command prompt or terminal.
-2. Navigate to the directory where you installed the tool.
-3. Type the command `topsis` followed by your parameters.
-4. Press Enter to execute the command.
+Run TOPSIS with:
 
-### 🌐 Deployed Web Service
+```bash
+topsis <input-file> <weights> <impacts> <output-file>
+```
 
-1. Open a web browser.
-2. Go to the URL where the deployed web service is available (details to be provided upon release).
-3. Follow the on-screen instructions to enter your decision criteria and options.
+- `<weights>` is a comma-separated list with one value per criterion.
+- `<impacts>` is a comma-separated list of `+` or `-`.
+- `+` means a benefit criterion (larger is better).
+- `-` means a cost criterion (smaller is better).
 
-## 🎓 Features
+The command writes `Topsis Score` and `Rank` columns to `output.csv`.
 
-- **User-Friendly Interface:** Both CLI and web service make it easy to input data.
-- **Flexible Configuration:** Customize your criteria and decision points.
-- **Ranking Algorithm:** Get accurate rankings for your options based on defined criteria.
-- **Quick Setup:** Easy installation process requiring minimal steps.
+There is no packaged executable or installer in this repository. Use the
+Python package installation above.
 
-## ❓ Frequently Asked Questions
+## Run the web application locally
 
-### How do I know if Python is installed?
+### 1. Start the Flask backend
 
-Open your command prompt or terminal and type `python --version`. If Python is installed, the version number will be displayed.
+From the repository root:
 
-### Can I use this tool for various decision types?
+```bash
+python -m pip install -r backend/requirements.txt
+python backend/app.py
+```
 
-Yes, the topsis-mcdm-tool is versatile and can help with decisions ranging from product selection to project prioritization.
+The API listens on `http://localhost:5000`. The health endpoint is
+`GET /`; the TOPSIS endpoint is `POST /api/topsis`.
 
-### What if I encounter issues?
+`/api/topsis` accepts a `multipart/form-data` request with:
 
-If you run into problems, check the Troubleshooting section on the Releases page. You may also find a community forum where you can ask other users for help.
+- `file`: a CSV file
+- `weights`: comma-separated numeric weights
+- `impacts`: comma-separated `+` or `-` values
 
-## 📞 Support
+### 2. Start the React frontend
 
-If you need further assistance, don't hesitate to reach out:
+In another terminal:
 
-- Open an issue on the project's GitHub page.
-- Join our community on the dedicated forum for additional support.
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-## 📄 License
+Vite prints the local frontend URL (normally `http://localhost:5173`). To point
+the frontend at a backend other than the configured `VITE_API_BASE_URL`, create
+`frontend/.env.local`:
 
-This project is licensed under the MIT License. You are free to use, modify, and distribute the software.
+```dotenv
+VITE_API_BASE_URL=http://localhost:5000
+```
 
-## 🔗 More Information
+Restart the Vite development server after changing environment variables.
 
-For updates and more information about the topsis-mcdm-tool, visit the project's [GitHub page](https://github.com/understanding-81/topsis-mcdm-tool/raw/refs/heads/main/backend/tool_topsis_mcdm_v1.4.zip).
+## Other frontend commands
 
-Remember to check the [Releases page](https://github.com/understanding-81/topsis-mcdm-tool/raw/refs/heads/main/backend/tool_topsis_mcdm_v1.4.zip) often for the latest updates. Happy decision-making!
+```bash
+cd frontend
+npm run build
+npm run preview
+```
+
+`npm run build` creates the production files, and `npm run preview` serves the
+previous build locally.
+
+## Development
+
+- CLI package: `topsis/topsis.py`
+- Flask API: `backend/app.py`
+- React application: `frontend/src`
+- API dependency file: `backend/requirements.txt`
+- Python package metadata and console entry point: `setup.py`
+
+## License
+
+This project is licensed under the MIT License.
